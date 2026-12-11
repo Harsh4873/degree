@@ -144,7 +144,8 @@ function meetingFrom(raw) {
     .join('');
   const start = formatTime(raw.SSRMEET_BEGIN_TIME);
   const end = formatTime(raw.SSRMEET_END_TIME);
-  const where = [raw.SSRMEET_BLDG_CODE, raw.SSRMEET_ROOM_CODE].filter((part) => part && String(part).trim()).join(' ');
+  const parts = [raw.SSRMEET_BLDG_CODE, raw.SSRMEET_ROOM_CODE].map((part) => String(part ?? '').trim()).filter(Boolean);
+  const where = parts.some((part) => /^online$/i.test(part)) ? 'Online' : [...new Set(parts)].join(' ');
   const type = String(raw.SSRMEET_MTYP_CODE ?? '').trim();
   if (!days && !start && !where) return null;
   return { days, start, end, where, ...(type ? { type } : {}) };
@@ -161,6 +162,31 @@ export function deliveryFor(section) {
   return 'in-person';
 }
 
+/** A lecture and lab at the same time and place read as one meeting. */
+export function mergeMeetings(meetings) {
+  const merged = [];
+  for (const meeting of meetings) {
+    const same = merged.find(
+      (item) => item.days === meeting.days && item.start === meeting.start && item.end === meeting.end && item.where === meeting.where,
+    );
+    if (!same) merged.push({ ...meeting });
+    else if (meeting.type && same.type && !same.type.split(' + ').includes(meeting.type)) same.type = `${same.type} + ${meeting.type}`;
+  }
+  return merged;
+}
+
+/** Howdy flags a posted syllabus with a Y/N field whose exact name has varied. */
+export function syllabusKeys(row) {
+  return Object.keys(row ?? {}).filter((key) => /SYL/i.test(key));
+}
+
+export function hasSyllabus(row) {
+  return syllabusKeys(row).some((key) => {
+    const value = row[key];
+    return value === true || value === 1 || /^(y|yes|true|1)$/i.test(String(value ?? '').trim());
+  });
+}
+
 const cleanInstructor = (name) => String(name ?? '').replace(/\s*\([A-Z]\)\s*$/, '').replace(/\s+/g, ' ').trim();
 
 /** Every section of the wanted courses in one Howdy term. */
@@ -175,7 +201,7 @@ export function parseSections(rows, termCode, wantedCodes) {
     const profs = parseJsonString(row.SWV_CLASS_SEARCH_INSTRCTR_JSON)
       .map((item) => cleanInstructor(item?.NAME))
       .filter(Boolean);
-    const meetings = parseJsonString(row.SWV_CLASS_SEARCH_JSON_CLOB).map(meetingFrom).filter(Boolean);
+    const meetings = mergeMeetings(parseJsonString(row.SWV_CLASS_SEARCH_JSON_CLOB).map(meetingFrom).filter(Boolean));
     const section = {
       term: String(termCode),
       crn,
@@ -185,7 +211,7 @@ export function parseSections(rows, termCode, wantedCodes) {
       mode: deliveryFor(row),
       meetings,
       open: String(row.STUSEAT_OPEN ?? '').toUpperCase() === 'Y',
-      ...(String(row.SWV_CLASS_SEARCH_HAS_SYL_IND ?? '').toUpperCase() === 'Y' ? { syllabus: syllabusUrl(crn, termCode) } : {}),
+      ...(hasSyllabus(row) ? { syllabus: syllabusUrl(crn, termCode) } : {}),
     };
     (byCourse[code] ??= []).push(section);
   }

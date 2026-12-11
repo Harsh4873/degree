@@ -14,7 +14,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildIntel, normalizeCode, parseAnexPayload, parseSections, pickTerms, summarizeGrades } from './course-intel-lib.mjs';
+import { buildIntel, hasSyllabus, normalizeCode, parseAnexPayload, parseSections, pickTerms, summarizeGrades, syllabusKeys } from './course-intel-lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -75,7 +75,11 @@ async function fetchSections(codes) {
       body: JSON.stringify({ startRow: 0, endRow: 0, termCode, publicSearch: 'Y' }),
     }, 120000);
     if (!response.ok) throw new Error(`class search ${termCode} answered ${response.status}`);
-    const parsed = parseSections(await response.json(), termCode, codes);
+    const rows = await response.json();
+    const keys = new Set((Array.isArray(rows) ? rows : []).flatMap(syllabusKeys));
+    const flagged = (Array.isArray(rows) ? rows : []).filter(hasSyllabus).length;
+    log(`class search ${termCode}: syllabus fields [${[...keys].join(', ') || 'none'}], ${flagged} sections flagged`);
+    const parsed = parseSections(rows, termCode, codes);
     for (const [code, list] of Object.entries(parsed)) (sections[code] ??= []).push(...list);
     log(`class search ${termCode}: ${Object.keys(parsed).length} catalog courses offered`);
   }
@@ -135,13 +139,11 @@ async function write(path, data) {
 async function main() {
   const codes = await catalogCodes();
   const cached = await readCache();
-  const fresh = cached && Object.keys(cached.courses).length > 0 && Date.now() - Date.parse(cached.generatedAt) < MAX_AGE_MS && process.env.FORCE_REFRESH !== '1';
-  if (fresh) {
-    log(`reusing data from ${cached.generatedAt}`);
-    await write(outPath, cached);
-    return;
-  }
+  const gradesAt = cached?.gradesAt ?? cached?.generatedAt;
+  const fresh =
+    cached && Object.keys(cached.courses).length > 0 && Date.now() - Date.parse(gradesAt) < MAX_AGE_MS && process.env.FORCE_REFRESH !== '1';
 
+  // The class search is two bulk requests, so sections and seats are fetched on every build.
   let terms = cached?.terms?.map((term) => term.code) ?? [];
   let sections = Object.fromEntries(
     Object.entries(cached?.courses ?? {}).filter(([, entry]) => entry.sections).map(([code, entry]) => [code, entry.sections]),
@@ -152,8 +154,20 @@ async function main() {
     log(`class search failed (${error.message}); keeping cached sections`);
   }
 
-  const grades = await fetchGrades(codes, cached?.courses);
-  const intel = buildIntel({ generatedAt: new Date().toISOString(), terms, grades, sections });
+  // anex.us is rate limited, so grades are reused for a week.
+  let grades;
+  if (fresh) {
+    log(`reusing grades from ${gradesAt}`);
+    grades = Object.fromEntries(
+      Object.entries(cached.courses).filter(([, entry]) => entry.grades).map(([code, entry]) => [code, entry.grades]),
+    );
+  } else {
+    grades = await fetchGrades(codes, cached?.courses);
+  }
+  const intel = {
+    ...buildIntel({ generatedAt: new Date().toISOString(), terms, grades, sections }),
+    gradesAt: fresh ? gradesAt : new Date().toISOString(),
+  };
   await write(outPath, intel);
   await write(cachePath, intel);
   log(`wrote ${Object.keys(intel.courses).length} courses to ${outPath}`);

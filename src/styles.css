@@ -379,6 +379,15 @@ a {
   width: min(1440px, 100%);
   margin: 0 auto;
   padding: 1rem var(--gutter) 2rem;
+  /* Edge-to-edge chip rows must never widen the page on a phone. */
+  overflow-x: clip;
+}
+
+.plan-view,
+.courses-view,
+.rules {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hydration-lock {
@@ -1319,6 +1328,7 @@ a {
 
 .target span {
   display: none;
+  white-space: nowrap;
 }
 
 .target select {
