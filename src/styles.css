@@ -379,7 +379,9 @@ a {
   width: min(1440px, 100%);
   margin: 0 auto;
   padding: 1rem var(--gutter) 2rem;
-  /* Edge-to-edge chip rows must never widen the page on a phone. */
+  /* Edge-to-edge chip rows must never widen the page on a phone. The
+     position makes hidden screen-reader labels clip here too. */
+  position: relative;
   overflow-x: clip;
 }
 
