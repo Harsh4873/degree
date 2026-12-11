@@ -234,3 +234,7 @@ export function createSeedPlanner(now = new Date()): Planner {
     })),
   };
 }
+
+/** ISSS full-time rule for F-1 and J-1 students, as published. Not a status determination. */
+export const f1DistanceRule =
+  'ISSS counts one distance course, up to 3 credits, toward the fall and spring full-time minimum of 9 graduate credits. WEB, VIDEO and HYBRD sections count as distance. Two 3-credit web sections plus 3 in-person credits count as 6, not 9; the ISSS example for two web courses uses 6 more in-person credits (12 total). A final term that is not full time still needs one face-to-face course, and a CPT course cannot itself be distance. Registrar full time is not the immigration count. ISSS: 979-845-1824.';
