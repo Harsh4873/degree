@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>Degree Canvas · Documentation</title>
+<meta name="description" content="A local-first planning board for the Texas A&amp;M MS in Computer Science, with live degree-rule checks and course pages built from past grades and upcoming sections.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* harsh.bet docs kit v1. One self-contained page per app; edit --accent per app. */
+:root{
+  --accent:#a85524;--accent-ink:var(--accent);
+  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
+  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
+  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 50%,#fff);
+  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
+  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--panel);padding:8px 12px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none;min-width:0}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex:none}
+.brand small{color:var(--ink-3);font-weight:500}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--accent-ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:16px 0 10px}
+.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
+nav.toc details summary{display:none}
+main{min-width:0}
+section{scroll-margin-top:80px;padding-top:8px;margin-bottom:56px}
+h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:0 0 18px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}
+li+li{margin-top:4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+
+/* cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent-ink);margin-bottom:10px;font-size:18px}
+.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
+.stat+small{color:var(--ink-3);font-size:13px}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto;padding-bottom:4px}
+.flow .step{flex:1 1 0;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
+.flow .step b{display:block;font-size:15px}
+.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
+.flow .arrow::before{content:"→";font-size:20px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arrow{flex-basis:26px}.flow .arrow::before{content:"↓"}}
+
+/* callouts */
+.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
+.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
+.note b:first-child{display:block;margin-bottom:2px}
+.note p{margin:4px 0 0}
+
+/* math */
+.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+.eq math{font-size:1.15em}
+.eq .cap{display:block;font-size:13px;color:var(--ink-3);margin-top:8px}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td code,li code,p code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+
+/* key-value + tags */
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
+.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
+.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
+
+/* numbered steps */
+ol.steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent-ink);font:700 13px/28px var(--sans);text-align:center}
+ol.steps>li::after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+ol.steps>li:last-child::after{display:none}
+
+/* faq */
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:600;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";float:right;color:var(--ink-3)}
+details.faq[open] summary::after{content:"–"}
+figure{margin:18px 0}
+figure svg{max-width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+
+/* phone */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
+  nav.toc{position:static;max-height:none}
+  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
+  nav.toc b{display:none}
+  nav.toc details[open] summary{margin-bottom:8px}
+  .hero{padding-top:28px}
+  .brand small{display:none}
+}
+@media print{.bar,nav.toc{display:none}.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>Degree Canvas <small>Documentation</small></a>
+  <span class="sp"></span>
+  <a class="btn primary" href="../">Open Degree Canvas</a>
+</div></header>
+
+<div class="hero">
+  <span class="eyebrow">Documentation</span>
+  <h1>Degree Canvas</h1>
+  <p class="lede">A local-first planning board for the Texas A&amp;M MS in Computer Science, with live degree-rule checks and course pages built from past grades and upcoming sections.</p>
+  <div class="meta"><span class="chip">harsh.bet/degree</span><span class="chip">Updated December 11, 2026</span></div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b>
+    <!-- TOC links are filled in by the script below from the section headings -->
+  </details></nav>
+  <main id="content">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="sub">Degree Canvas is a planning board for the Texas A&amp;M MS in Computer Science (thesis option). You place courses into terms, and a rules engine checks the plan against the published degree-plan requirements as you go. Each course has a page with past grade distributions and upcoming sections.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">🧩</div><h4>Plan</h4><p>A board of term columns. Drag course blocks between terms, rename or reorder terms, and see live progress and rule checks at the top.</p></div>
+        <div class="card"><div class="ico">📚</div><h4>Courses</h4><p>Every 600- and 700-level CSCE graduate course plus verified outside-department options, as searchable tiles with grade bars and a one-tap add.</p></div>
+        <div class="card"><div class="ico">✅</div><h4>Checks</h4><p>Rule chips under the progress ring: 30 hours, graded CSCE, breadth, seminar, research and more, plus a list of heads-ups.</p></div>
+        <div class="card"><div class="ico">📄</div><h4>Course pages</h4><p>Grade distribution, GPA trend, GPA by instructor, upcoming sections with times and seats, syllabus links and professor search links.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="stat">30</div><small>credit hours the plan must count</small></div>
+        <div class="card"><div class="stat">10</div><small>degree-rule checks</small></div>
+        <div class="card"><div class="stat">90</div><small>courses in the bank (84 CSCE, 6 outside the department)</small></div>
+        <div class="card"><div class="stat">Weekly</div><small>refresh of grades and sections</small></div>
+      </div>
+      <div class="note warn"><b>A planning aid, not an approved plan</b><p>The app reads the published rules. It cannot see grades, advisor approvals or registration holds. Confirm the plan with the graduate advisor and the current class schedule.</p></div>
+    </section>
+
+    <section id="quick-start">
+      <h2>How to use it</h2>
+      <p class="sub">A first visit opens an empty board on purpose: four terms named from today's date, no courses placed, and no breadth areas marked done.</p>
+      <ol class="steps">
+        <li><b>Name your terms.</b> The first column is the term already under way (January–May is Spring, June–July Summer, August–December Fall). Rename any term, move it earlier or later, add more with <b>Add term</b>, or remove one.</li>
+        <li><b>Add courses.</b> Tap <b>Add course</b> under a term to jump to the Courses tab with that term preselected, then tap <b>+</b> on any tile. A toast confirms it with <b>Undo</b> and <b>See plan</b>.</li>
+        <li><b>Arrange.</b> Drag a block by its grip to another term or slot (mouse or touch). The page and the board auto-scroll near the edges; <b>Escape</b> cancels a drag.</li>
+        <li><b>Check the rules.</b> Tap a rule chip to see its value and the reason. Open the heads-ups list for warnings and notes.</li>
+        <li><b>Refine a course.</b> Tap a block to open its page: change term or credits, mark the section in person or distance, reorder, edit, or remove (with Undo).</li>
+      </ol>
+      <h3>Links and the back button</h3>
+      <p>Tabs and course pages live in the address bar, so a reload, the browser's back button and a shared link all land in the same place. Each tab also remembers its own scroll position.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>Shows</th></tr></thead>
+        <tbody>
+          <tr><td><code>#/plan</code></td><td>The Plan board (default)</td></tr>
+          <tr><td><code>#/courses</code></td><td>The course bank</td></tr>
+          <tr><td><code>#/courses/csce-629</code></td><td>The course page for CSCE 629 over the Courses tab</td></tr>
+          <tr><td><code>#/plan/csce-629?i=…</code></td><td>The page for a specific placed card, with its edit controls</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Phone and keyboard</h3>
+      <ul>
+        <li>On phones the Plan and Courses tabs move to a bottom bar; the board scrolls sideways between terms.</li>
+        <li>A placed block can be moved without dragging: open it and use the Term picker or the up and down arrows.</li>
+        <li><b>Escape</b> closes the menu and the course page.</li>
+      </ul>
+    </section>
+
+    <section id="plan">
+      <h2>Plan view</h2>
+      <div class="grid">
+        <div class="card"><h4>Progress ring</h4><p>Counted credits out of 30, with "hours to go", how many rules are met, graded CSCE out of 18, research hours and total planned hours.</p></div>
+        <div class="card"><h4>Rule chips</h4><p>One chip per requirement, checked when met. Tap for the value, an explanation and, for breadth areas, an "Already done before this plan" toggle.</p></div>
+        <div class="card"><h4>Heads-ups</h4><p>A collapsible list of warnings and notes from the rules engine: caps reached, duplicates, prerequisites, excluded courses, distance counts.</p></div>
+        <div class="card"><h4>Term columns</h4><p>Each term has a credit meter against the 9-hour full-time line (light under 9, full 9–12, heavy above 12) and its course blocks.</p></div>
+      </div>
+      <p>Each block shows the course code and title, its credits, a GPA chip when grade data exists, a colored tag for its breadth area, and a "distance" tag when the section is marked distance.</p>
+    </section>
+
+    <section id="courses">
+      <h2>Courses view</h2>
+      <p>The course bank as tiles. Search matches the course code, title, description, breadth area, kind, and the instructors listed in upcoming sections. An "Add to" picker chooses the target term; tiles show where a course is already planned.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Filter</th><th>Keeps</th></tr></thead>
+        <tbody>
+          <tr><td>All</td><td>Everything</td></tr>
+          <tr><td>In &lt;next term&gt;</td><td>Courses with a section in the newest term of the class search</td></tr>
+          <tr><td>Breadth</td><td>Courses on an official Theory, Systems or Software breadth list</td></tr>
+          <tr><td>GPA 3.7+</td><td>Courses whose all-time average GPA from anex.us is at least 3.7</td></tr>
+          <tr><td>Outside CSCE</td><td>The verified non-CSCE options</td></tr>
+          <tr><td>Picks</td><td>Courses that carry hand-checked pick notes</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Custom courses</h3>
+      <p><b>Custom course</b> adds anything not in the bank. Pick a kind so the right caps apply; credits are clamped to that kind's range.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Kind</th><th>Credit range</th><th>How it counts</th></tr></thead>
+        <tbody>
+          <tr><td>Graded CSCE</td><td>0–3</td><td>Toward the 18 graded CSCE hours and the 30</td></tr>
+          <tr><td>Seminar</td><td>0–1</td><td>Up to 1 toward the 30</td></tr>
+          <tr><td>Research</td><td>0–23</td><td>Up to 6 toward the 30</td></tr>
+          <tr><td>Directed study</td><td>0–12</td><td>Up to 3, inside a 7-hour combined cap with research</td></tr>
+          <tr><td>Internship (CPT)</td><td>0–16</td><td>Not counted toward the 30</td></tr>
+          <tr><td>Non-CSCE grad</td><td>0–6</td><td>Up to 6 toward the 30</td></tr>
+          <tr><td>CSCE 400-level</td><td>0–3</td><td>Up to 3, only if it is the only one</td></tr>
+          <tr><td>Custom item</td><td>0–30</td><td>Counted in full, with a warning</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="course-page">
+      <h2>Course pages</h2>
+      <p class="sub">Opened from any tile or block. What it shows depends on the data built at deploy time.</p>
+      <dl class="kv">
+        <dt>Header</dt><dd>Code, title, credits, kind, breadth tag, overall GPA chip, and a "pick notes" tag when hand-checked notes exist.</dd>
+        <dt>On your plan</dt><dd>For a placed card: term, credits, section type (Not set, In person, Distance), reorder, Edit (code, title and what it counts as) and Remove.</dd>
+        <dt>Add to your plan</dt><dd>For a bank course: a term picker, Add, and where it is already planned.</dd>
+        <dt>Grades</dt><dd>An A-to-F bar with percentages and Q-drop count, a GPA trend line over up to the last 10 terms, and a GPA and grade bar for each instructor. Links to the course's anex.us page.</dd>
+        <dt>Sections</dt><dd>Sections in each upcoming term: section number, instructors, meeting days and times, room or Online, delivery mode, Seats open or Full, a Syllabus link, and a RateMyProfessors search link per instructor.</dd>
+        <dt>About</dt><dd>Planning note, catalog description and prerequisite text.</dd>
+      </dl>
+      <p>Instructors from the class search ("First Last") are matched to anex.us names ("LAST F") by last name plus first initial, so each section can show that instructor's past grades.</p>
+    </section>
+
+    <section id="rules">
+      <h2>The checks engine</h2>
+      <p class="sub">Every edit re-runs <code>evaluatePlan</code> in <code>src/degreeRules.ts</code>. It reads the whole board and returns totals, ten requirement checks and a list of alerts. Nothing is sent anywhere.</p>
+      <div class="flow">
+        <div class="step"><span class="k">1</span><b>Collect</b><span>Every placed course with its term position.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">2</span><b>Exclude</b><span>Drop course codes the department bars from any degree plan.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">3</span><b>Sum by kind</b><span>Graded, seminar, research, directed, outside, 400-level, custom.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">4</span><b>Apply caps</b><span>Each kind counts only up to its limit.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">5</span><b>Check + alert</b><span>Statuses, then warnings and notes.</span></div>
+      </div>
+      <h3>Counted credits</h3>
+      <p>Extra enrollment stays on the board but stops counting at each cap. Graded CSCE cards count at most their catalog maximum (3 for a custom lecture), and a repeated graded or outside course counts once, using its largest copy.</p>
+      <div class="eq">
+        <math display="block">
+          <mrow>
+            <msub><mi>C</mi><mtext>count</mtext></msub><mo>=</mo>
+            <mi>G</mi><mo>+</mo>
+            <mo>min</mo><mo>(</mo><mi>S</mi><mo>,</mo><mn>1</mn><mo>)</mo><mo>+</mo>
+            <munder><munder><mrow><mo>min</mo><mo>(</mo><mi>R</mi><mo>,</mo><mn>6</mn><mo>)</mo></mrow><mo>⏟</mo></munder><msub><mi>R</mi><mi>c</mi></msub></munder><mo>+</mo>
+            <mo>min</mo><mo>(</mo><mi>D</mi><mo>,</mo><mn>3</mn><mo>,</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>7</mn><mo>−</mo><msub><mi>R</mi><mi>c</mi></msub><mo>)</mo><mo>)</mo><mo>+</mo>
+            <mo>min</mo><mo>(</mo><mi>N</mi><mo>,</mo><mn>6</mn><mo>)</mo><mo>+</mo>
+            <msub><mi>U</mi><mi>c</mi></msub><mo>+</mo><mi>O</mi>
+          </mrow>
+        </math>
+        <span class="cap"><i>G</i> graded CSCE, <i>S</i> seminar (CSCE 681), <i>R</i> research (CSCE 691), <i>D</i> directed study (CSCE 685), <i>N</i> non-CSCE graduate, <i>O</i> custom items (uncapped). <i>U<sub>c</sub></i> = min(400-level credits, 3) when exactly one 400-level course is planned, otherwise 0. Internship (CSCE 684) hours never count.</span>
+      </div>
+      <h3>The ten checks</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Chip</th><th>Rule</th><th>Met when</th></tr></thead>
+        <tbody>
+          <tr><td>30 hours</td><td>Degree-plan credits</td><td>Counted credits ≥ 30</td></tr>
+          <tr><td>Graded CSCE</td><td>Graded CSCE graduate credits (681, 684, 685, 691 excluded)</td><td>≥ 18</td></tr>
+          <tr><td>Theory</td><td>One approved Theory breadth course</td><td>A Theory course is on the board, or marked done before this plan</td></tr>
+          <tr><td>Systems</td><td>One approved Systems breadth course</td><td>Same, for Systems</td></tr>
+          <tr><td>Software</td><td>One approved Software breadth course</td><td>Same, for Software</td></tr>
+          <tr><td>Seminar</td><td>CSCE 681</td><td>Exactly 1 credit (more is flagged)</td></tr>
+          <tr><td>Research</td><td>CSCE 691</td><td>At least 3 credits planned; 3–6 count</td></tr>
+          <tr><td>Research cap</td><td>CSCE 685 + 691 counted</td><td>Combined counted ≤ 7</td></tr>
+          <tr><td>Outside dept</td><td>Non-CSCE graduate credits</td><td>Planned ≤ 6</td></tr>
+          <tr><td>400-level</td><td>Approved CSCE 400-level course</td><td>At most one, at most 3 credits</td></tr>
+        </tbody>
+      </table></div>
+      <p>Breadth lists come from the published sets: Theory is CSCE 627 and 629; Systems is 605, 611, 613, 614 and 678; Software is 604, 606, 634, 655, 656, 670, 671, 672 and 713. A breadth area also needs a B or better, which the app cannot see, so the explanation says so. A breadth box ticked as "done before this plan" adds no credits and raises an info note.</p>
+      <h3>Heads-ups (alerts)</h3>
+      <ul>
+        <li><b>Caps reached:</b> research or directed-study hours above what counts ("4 of 9 research credits count toward the 30").</li>
+        <li><b>Custom items:</b> counted in full with no cap, so the app suggests a proper kind.</li>
+        <li><b>Duplicates:</b> the same graded, outside, 400-level or custom code on the board more than once.</li>
+        <li><b>Excluded courses:</b> codes the department lists as unusable on any degree plan.</li>
+        <li><b>Preparation checks:</b> a course with catalog prerequisites gets a warning unless at least one prerequisite path is fully covered by courses in <i>earlier</i> terms. Graduate prerequisites do not block registration, so this is a reminder, not a stop.</li>
+        <li><b>Distance count:</b> a per-term note whenever sections are marked distance (see below).</li>
+      </ul>
+      <h3>Distance sections and the full-time count</h3>
+      <p>For students who need the F-1 full-time count, the published international-student rule counts only one distance course, up to 3 credits, toward the 9-credit fall and spring minimum. Web, video and hybrid sections are distance. For every term with distance credits the app computes:</p>
+      <div class="eq">
+        <math display="block">
+          <mrow><msub><mi>H</mi><mtext>F-1</mtext></msub><mo>=</mo><msub><mi>H</mi><mtext>in person</mtext></msub><mo>+</mo><munder><mo>max</mo><mrow><mi>c</mi><mo>∈</mo><mtext>distance</mtext></mrow></munder><mo>min</mo><mo>(</mo><msub><mi>h</mi><mi>c</mi></msub><mo>,</mo><mn>3</mn><mo>)</mo></mrow>
+        </math>
+        <span class="cap">Only the largest single distance course counts, capped at 3. Sections left "Not set" are left out and mentioned. A fall or spring term with <i>H</i> &lt; 9 gets a warning; summer terms get an informational note. A CPT internship marked distance is always flagged.</span>
+      </div>
+      <p>A term counts as fall or spring from its name ("Fall", "Spring"), falling back to its original id if the name was changed to something else.</p>
+    </section>
+
+    <section id="data">
+      <h2>Where the course data comes from</h2>
+      <p class="sub">Three outside sources, none of which the browser can read directly. Two are fetched during the deploy and baked into a static file; the third is only linked.</p>
+      <div class="flow">
+        <div class="step"><span class="k">Monday 11:17 UTC</span><b>GitHub Actions</b><span>Runs on every push to main, by hand, and on a weekly schedule.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Fetch</span><b>fetch-course-intel</b><span>Class search sections every build; anex.us grades at most once every 6 days.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Cache</span><b>Actions cache</b><span>The last good result is restored and reused when a source is down.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Ship</span><b>course-intel.json</b><span>Written to <code>public/data/</code> and deployed with the app.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Browser</span><b>One fetch</b><span>The app loads the file once per visit.</span></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Source</th><th>What</th><th>How</th><th>Refresh</th></tr></thead>
+        <tbody>
+          <tr><td><b>anex.us</b></td><td>Past grade counts (A, B, C, D, F, Q) per section and instructor</td><td>One request per catalog course, 2 seconds apart, within an 8-minute budget</td><td>Reused for 6 days; refetched when older</td></tr>
+          <tr><td><b>TAMU class search (Howdy)</b></td><td>Sections for the two newest terms: instructors, meetings, rooms, delivery mode, open seats</td><td>One bulk request per term</td><td>Every build</td></tr>
+          <tr><td><b>Simple Syllabus</b></td><td>Syllabus link per section</td><td>Built from the section's CRN and term; from Fall 2026 on every section gets a link</td><td>With the sections</td></tr>
+          <tr><td><b>RateMyProfessors</b></td><td>Nothing is fetched</td><td>Each instructor gets a search link scoped to the university, because the site's terms disallow automated access</td><td>Not applicable</td></tr>
+          <tr><td><b>Graduate catalog</b></td><td>Course codes, titles, credits, descriptions, prerequisites</td><td><code>npm run catalog:generate</code> writes <code>src/generated/csceCatalog.ts</code>, committed to the repo</td><td>By hand</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Grade math</h3>
+      <p>The build turns raw anex.us rows into a summary per course. Q (dropped) counts are shown but left out of the GPA.</p>
+      <div class="eq">
+        <math display="block">
+          <mrow><mtext>GPA</mtext><mo>=</mo><mfrac><mrow><mn>4</mn><mi>A</mi><mo>+</mo><mn>3</mn><mi>B</mi><mo>+</mo><mn>2</mn><mi>C</mi><mo>+</mo><mi>D</mi></mrow><mrow><mi>A</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>C</mi><mo>+</mo><mi>D</mi><mo>+</mo><mi>F</mi></mrow></mfrac></mrow>
+        </math>
+        <span class="cap">Rounded to two decimals. Computed for the course overall, for each instructor, and for each term (the trend keeps the last 10 terms). Instructors are sorted by most recent term taught. <code>scripts/course-intel-lib.mjs</code></span>
+      </div>
+      <p>GPA chips are colored by band: 3.7 and up, 3.4 to 3.7, 3.0 to 3.4, and below 3.0. The A-to-F bar always shows letters and percentages in text, so color never carries the meaning alone.</p>
+      <h3>When a source fails</h3>
+      <ul>
+        <li>anex.us answers 429 or a server error: grade fetching stops and cached grades are kept for the remaining courses. Three network failures in a row do the same.</li>
+        <li>The class search fails: the cached sections are kept.</li>
+        <li>The whole script fails: the last cached file is written, or an empty one if there is none. A failed source never fails the deploy.</li>
+        <li>In the app, if the file is missing, course pages say grades and sections are not loaded and everything else keeps working.</li>
+      </ul>
+      <p>The data file is generated at build time and is not committed to the repository.</p>
+    </section>
+
+    <section id="architecture">
+      <h2>How it works</h2>
+      <p>A React and TypeScript single-page app built with Vite. The course bank merges the generated catalog with a hand-kept layer (<code>src/catalogOverrides.ts</code>): breadth sets, course kinds for 681, 684, 685 and 691, default credits, planning notes, and the outside-department options (STAT 601, 616, 630, MATH 640, ECEN 649, ECEN 766). Course ids such as <code>csce-604</code> never change, because saved plans look courses up by id.</p>
+      <h3>State and storage</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td><code>degree-canvas-tamu-mscs-v2</code> (localStorage)</td><td>The whole board: terms, placed courses with credits and delivery marks, and the three breadth assumptions</td></tr>
+          <tr><td><code>degree-canvas-theme</code></td><td>Light or dark</td></tr>
+          <tr><td><code>degree-canvas-client-v1</code> and related keys</td><td>Sync bookkeeping: this browser's id, which account owns the local plan, and the last save time</td></tr>
+          <tr><td>Firestore, one document</td><td>A mirror of the board when signed in</td></tr>
+          <tr><td><code>data/course-intel.json</code></td><td>Grades and sections, read-only, built at deploy time</td></tr>
+        </tbody>
+      </table></div>
+      <p>The board is saved to the browser after every change. Signed out, other open tabs pick up the change too. Stored plans are cleaned on load: unknown course kinds and malformed cards are dropped, and an unreadable store falls back to the empty board. <b>Start over</b> in the menu clears every term after a confirmation.</p>
+      <h3>Sync</h3>
+      <ol class="steps">
+        <li><b>Optional.</b> The planner is fully usable signed out. Signing in with Google mirrors the board across devices.</li>
+        <li><b>One document.</b> The whole board travels as a single value. Edits are pushed after a 700 ms pause.</li>
+        <li><b>Last write wins.</b> Conflicts resolve on the save time, with a fixed tie-break so two devices that saved in the same millisecond agree on the winner. The save time can never move backwards, which the security rules also enforce.</li>
+        <li><b>Recovery first.</b> On sign-in, editing is locked ("Loading your saved plan…") until an existing cloud plan has been validated and adopted. A missing or malformed cloud document pauses sync and asks for action instead of uploading an empty board.</li>
+      </ol>
+      <p>The header shows the state: On this device, Syncing, Synced, Offline (edits stay local and sync on reconnect) or Sync paused.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Data and privacy</h2>
+      <div class="grid">
+        <div class="card"><div class="ico">🗂️</div><h4>Your plan stays yours</h4><p>No one's plan is built into the app. Your board lives in your browser, or in your account if you sign in.</p></div>
+        <div class="card"><div class="ico">🔐</div><h4>Private sync</h4><p>Sync works only for a verified Google account that is provisioned in the owner's private vault. Other accounts fail closed and nothing is uploaded.</p></div>
+        <div class="card"><div class="ico">📡</div><h4>What the browser loads</h4><p>The app and its static data file from the same site. Outside sites (anex.us, class search, syllabi, RateMyProfessors, catalog pages) open only when you tap a link.</p></div>
+      </div>
+      <p>There are no analytics. This documentation page is public and contains no plan data.</p>
+    </section>
+
+    <section id="develop">
+      <h2>Deploy and development</h2>
+      <dl class="kv">
+        <dt>Stack</dt><dd>React 18, TypeScript, Vite 6, lucide-react, Firebase 12 (Auth + Firestore), Vitest</dd>
+        <dt>Base path</dt><dd><code>/degree/</code></dd>
+        <dt>Hosting</dt><dd>GitHub Pages via GitHub Actions: on push to <code>main</code>, by hand, and every Monday at 11:17 UTC</dd>
+      </dl>
+      <div class="flow">
+        <div class="step"><span class="k">1</span><b>Tests</b><span><code>npm test</code>, then the Firestore rules tests against the emulator.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">2</span><b>Typecheck</b><span><code>npm run typecheck</code></span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">3</span><b>Course data</b><span>Restore the cache, run the fetch script.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">4</span><b>Build + validate</b><span>Check asset paths, favicon, canonical link and the data file.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">5</span><b>Deploy</b><span>Publish <code>dist/</code> to Pages.</span></div>
+      </div>
+      <pre>npm ci
+npm run verify          # tests + typecheck + build
+npm run test:rules      # Firestore rules; needs Java 21+
+npm run catalog:generate  # refresh the CSCE catalog snapshot
+node scripts/fetch-course-intel.mjs --out public/data/course-intel.json --cache .cache/course-intel.json
+FORCE_REFRESH=1 node scripts/fetch-course-intel.mjs   # ignore the 6-day grade cache</pre>
+      <p>This page lives at <code>public/documentation/index.html</code> and Vite copies it to <code>dist/documentation/</code>.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and FAQ</h2>
+      <ul>
+        <li>Rules cover the MS in Computer Science thesis degree plan only, as published when the app was last updated. A rule change needs a code change.</li>
+        <li>The app cannot see grades, so "B or better" requirements are reminders, not checks.</li>
+        <li>Prerequisite checks only look at the board. Prior coursework or instructor approval can satisfy them.</li>
+        <li>Sections cover the two newest terms; anything else is a link to the class search.</li>
+        <li>Grade data can be up to about a week old; open seats are as of the last build.</li>
+        <li>Instructor matching uses last name plus first initial, which can mismatch two instructors who share both.</li>
+      </ul>
+      <details class="faq"><summary>Why does my research only count 6 hours?</summary><p>The degree plan counts 3–6 CSCE 691 credits toward the 30. Extra research enrollment is allowed and stays on the board; it just does not count toward the minimum.</p></details>
+      <details class="faq"><summary>I already finished a breadth course before this plan. How do I show it?</summary><p>Tap that breadth chip and tick "Already done before this plan". It marks the area met without adding credits.</p></details>
+      <details class="faq"><summary>Why are the grades missing for a course?</summary><p>Either anex.us has no history for it, or the data file did not load. The course page links to the anex.us page so you can check directly.</p></details>
+      <details class="faq"><summary>Does the app pull ratings from RateMyProfessors?</summary><p>No. It only builds a search link for each instructor. Nothing is scraped.</p></details>
+    </section>
+  </main>
+</div>
+
+<footer><div class="in">
+  <span>Degree Canvas · harsh.bet</span>
+  <a href="../">Back to Degree Canvas</a>
+  <a href="https://github.com/Harsh4873/degree">Source on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
+  secs.forEach(function(s,i){
+    var h=s.querySelector('h2');if(!h)return;
+    if(!h.querySelector('.n')){var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n)}
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
+  });
+  if(matchMedia('(max-width:900px)').matches)nav.open=false;
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

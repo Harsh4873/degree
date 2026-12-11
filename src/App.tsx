@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Check,
   CircleAlert,
   Cloud,
@@ -344,6 +345,9 @@ export default function App() {
                   )}
                 </>
               )}
+              <a role="menuitem" href={`${import.meta.env.BASE_URL}documentation/`} onClick={() => setMenuOpen(false)}>
+                <BookOpen size={16} />Docs
+              </a>
               <div className="menu__group" role="group" aria-label="TAMU sources">
                 {officialSources.map((source) => (
                   <a key={source.href} role="menuitem" href={source.href} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
