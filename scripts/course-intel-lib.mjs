@@ -180,6 +180,14 @@ export function syllabusKeys(row) {
   return Object.keys(row ?? {}).filter((key) => /SYL/i.test(key));
 }
 
+/**
+ * Howdy's syllabus flag is often off even when Simple Syllabus has the
+ * document, so from Fall 2026 on every section gets the redirect link.
+ */
+export function linksSyllabus(row, termCode) {
+  return Number(termCode) >= 202631 || hasSyllabus(row);
+}
+
 export function hasSyllabus(row) {
   return syllabusKeys(row).some((key) => {
     const value = row[key];
@@ -211,7 +219,7 @@ export function parseSections(rows, termCode, wantedCodes) {
       mode: deliveryFor(row),
       meetings,
       open: String(row.STUSEAT_OPEN ?? '').toUpperCase() === 'Y',
-      ...(hasSyllabus(row) ? { syllabus: syllabusUrl(crn, termCode) } : {}),
+      ...(linksSyllabus(row, termCode) ? { syllabus: syllabusUrl(crn, termCode) } : {}),
     };
     (byCourse[code] ??= []).push(section);
   }

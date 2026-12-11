@@ -25,7 +25,7 @@ The board opens empty on purpose. Nobody else's plan is compiled into the app: y
 Each class page pulls from three outside sources. None of them can be read from the browser directly, so they are handled like this:
 
 - **anex.us grade distributions:** the site sends no CORS headers, so the deploy workflow fetches each catalog course once, two seconds apart, and writes `public/data/course-intel.json`. The result is cached and reused for six days, and a weekly scheduled run refreshes it. If the fetch fails, the build keeps the last good copy, and the app still works without it.
-- **Howdy class search (sections and syllabi):** fetched in the same step from the public class search for the two newest College Station terms. Syllabus links point to the published syllabus for each section. The class search itself is linked for anything not covered.
+- **Howdy class search (sections and syllabi):** fetched in the same step from the public class search for the two newest College Station terms. Syllabus links point to each section's page on Simple Syllabus (Howdy's own syllabus flag is usually off, so every current section gets the link). The class search itself is linked for anything not covered.
 - **RateMyProfessors:** its robots.txt and terms disallow automated access, so nothing is fetched. Each instructor gets a search link scoped to Texas A&M, and the hand-checked ratings in the Spring 2027 notes stay as they are.
 
 `scripts/fetch-course-intel.mjs` does the fetching and `scripts/course-intel-lib.mjs` holds the parsing, which is unit tested. The data file is not committed.

@@ -101,7 +101,10 @@ describe('class search', () => {
     expect(first.open).toBe(false);
     expect(first.syllabus).toContain('58440.202711');
     expect(second.mode).toBe('web');
-    expect(second.syllabus).toBeUndefined();
+    expect(second.syllabus).toContain('59910.202711');
+    const older = parseSections(rows, '202611', ['CSCE 676'])['CSCE 676'];
+    expect(older[0].syllabus).toContain('crn_in=58440');
+    expect(older[1].syllabus).toBeUndefined();
   });
 
   it('reads distance from the instruction type or a 700 section', () => {
