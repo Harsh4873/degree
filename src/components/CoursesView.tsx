@@ -37,12 +37,14 @@ export function CoursesView(props: Props) {
   const { terms, intel, query, placed } = props;
   const [filter, setFilter] = useState<Filter>('all');
   const [showCustom, setShowCustom] = useState(false);
+  // The newest term in the class search is the one still ahead; older terms are running or done.
+  const upcoming = intel.data?.terms?.[0];
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return catalogCourses.filter((course) => {
       const entry = intelFor(intel.data, course.code);
-      if (filter === 'offered' && !entry?.sections?.length) return false;
+      if (filter === 'offered' && !entry?.sections?.some((section) => section.term === upcoming?.code)) return false;
       if (filter === 'breadth' && !breadthForCode(course.code)) return false;
       if (filter === 'easy' && !((entry?.grades?.gpa ?? 0) >= 3.7)) return false;
       if (filter === 'outside' && course.code.startsWith('CSCE')) return false;
@@ -55,7 +57,7 @@ export function CoursesView(props: Props) {
         .toLowerCase()
         .includes(needle);
     });
-  }, [query, filter, intel.data]);
+  }, [query, filter, intel.data, upcoming?.code]);
 
   const targetName = terms.find((term) => term.id === props.addTermId)?.name || 'plan';
 
@@ -93,7 +95,7 @@ export function CoursesView(props: Props) {
               aria-pressed={filter === item.id}
               onClick={() => setFilter(item.id)}
             >
-              {item.label}
+              {item.id === 'offered' && upcoming ? `In ${upcoming.name}` : item.label}
             </button>
           ))}
         </div>
@@ -123,7 +125,11 @@ export function CoursesView(props: Props) {
                 {grades && <GradeBar split={grades} compact label={`Grades in ${course.code}`} />}
                 <span className="tile__meta">
                   {breadth && <span className={`dot-tag dot-tag--${breadth}`}>{breadth}</span>}
-                  {offering && <span className="dot-tag dot-tag--offered">{offering.name}</span>}
+                  {offering && (
+                    <span className={`dot-tag ${offering.term === upcoming?.code ? 'dot-tag--offered' : ''}`}>
+                      {offering.term === upcoming?.code ? offering.name : `Last ${offering.name}`}
+                    </span>
+                  )}
                   {placedIn && <span className="dot-tag dot-tag--placed"><Check size={11} aria-hidden="true" />{placedIn[0]}</span>}
                 </span>
                 {course.description && <span className="tile__peek">{course.description}</span>}

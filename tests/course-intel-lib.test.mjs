@@ -131,3 +131,20 @@ describe('joining the two sources', () => {
     expect(intel.terms).toEqual([{ code: '202711', name: 'Spring 2027' }]);
   });
 });
+
+describe('section cleanup', () => {
+  it('merges a lab that shares the lecture time and tidies online rooms', async () => {
+    const { parseSections } = await import('../scripts/course-intel-lib.mjs');
+    const clob = JSON.stringify([
+      { SSRMEET_BEGIN_TIME: '1350', SSRMEET_END_TIME: '1440', SSRMEET_MON_DAY: 'M', SSRMEET_BLDG_CODE: 'HRBB', SSRMEET_ROOM_CODE: '113', SSRMEET_MTYP_CODE: 'Lecture' },
+      { SSRMEET_BEGIN_TIME: '1350', SSRMEET_END_TIME: '1440', SSRMEET_MON_DAY: 'M', SSRMEET_BLDG_CODE: 'HRBB', SSRMEET_ROOM_CODE: '113', SSRMEET_MTYP_CODE: 'Laboratory' },
+      { SSRMEET_BLDG_CODE: 'ONLINE', SSRMEET_ROOM_CODE: 'ONLINE', SSRMEET_MTYP_CODE: 'Lecture' },
+    ]);
+    const rows = [{ SWV_CLASS_SEARCH_SUBJECT: 'CSCE', SWV_CLASS_SEARCH_COURSE: '635', SWV_CLASS_SEARCH_SECTION: '600', SWV_CLASS_SEARCH_CRN: '1', SWV_CLASS_SEARCH_JSON_CLOB: clob, SWV_CLASS_SEARCH_HAS_SYL_IND: 'Y' }];
+    const [section] = parseSections(rows, '202631', ['CSCE 635'])['CSCE 635'];
+    expect(section.meetings).toHaveLength(2);
+    expect(section.meetings[0].type).toBe('Lecture + Laboratory');
+    expect(section.meetings[1].where).toBe('Online');
+    expect(section.syllabus).toContain('1.202631');
+  });
+});

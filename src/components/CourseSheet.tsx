@@ -253,7 +253,7 @@ export function CourseSheet(props: Props) {
 
           <section className="sheet-section" aria-labelledby="sheet-sections">
             <div className="sheet-section__head">
-              <h3 id="sheet-sections">Upcoming sections</h3>
+              <h3 id="sheet-sections">Sections</h3>
               <Ext href={CLASS_SEARCH_URL}>Class search</Ext>
             </div>
             {offerings ? (
@@ -275,9 +275,14 @@ export function CourseSheet(props: Props) {
                         </div>
                         {section.meetings.filter((meeting) => meeting.days || meeting.start).map((meeting, index) => (
                           <p key={index} className="section-row__time">
-                            {meetingLabel(meeting)}{meeting.where ? ` · ${meeting.where}` : ''}
+                            {meetingLabel(meeting)}
+                            {meeting.where ? ` · ${meeting.where}` : ''}
+                            {meeting.type && !/^lecture$/i.test(meeting.type) ? ` · ${meeting.type}` : ''}
                           </p>
                         ))}
+                        {!section.meetings.some((meeting) => meeting.days || meeting.start) && (
+                          <p className="section-row__time">{section.mode === 'web' ? 'Online, no set class time' : 'Time not posted yet'}</p>
+                        )}
                         <div className="section-row__people">
                           {section.profs.length === 0 && <span className="muted">Instructor not listed yet</span>}
                           {section.profs.map((name) => {
