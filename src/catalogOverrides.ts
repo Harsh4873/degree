@@ -48,8 +48,8 @@ export const defaultCreditOverrides: Record<string, number> = {
 
 /** Notes for generated courses that have no hand-kept entry. */
 export const planningNoteOverrides: Record<string, string> = {
-  'CSCE 684': 'CPT internship hours. International students on an internship need one CSCE 684 credit per internship semester on the degree plan. These hours are in addition to the 30 and do not count toward it.',
-  'CSCE 689': 'Special topics; the title changes by section. Graded CSCE hours.',
+  'CSCE 684': 'For internships. International students on CPT need one credit for each internship semester. These credits don’t count toward the 30.',
+  'CSCE 689': 'The topic changes by section. Check the class search for what’s on offer.',
 };
 
 /**
@@ -312,7 +312,6 @@ export const handKeptCourses: CourseTemplate[] = [
     description: 'Design, implementation, and use of technical systems that support people working cooperatively.',
     prerequisiteText: 'CSCE 671 or CSCE 610 or approval of instructor.',
     prerequisitePaths: [['CSCE 671'], ['CSCE 610']],
-    planningNote: 'Software breadth if passed with a B or better. Spring 2027 Howdy shows a face-to-face section only.',
     source: 'official',
   },
   {
@@ -325,7 +324,7 @@ export const handKeptCourses: CourseTemplate[] = [
     kind: 'csce-graded',
     description: 'Broad overview of data mining, integrating related concepts from machine learning and statistics; exploratory data analysis, pattern mining, clustering and classification; applications to scientific and online data. Cross-listed with ECEN 758 and STAT 639.',
     prerequisiteText: 'No course prerequisite is published in the graduate catalog.',
-    planningNote: 'Graded CSCE elective. Not a breadth course. Register the CSCE number if these hours need to count toward the 18. The ECEN 758 and STAT 639 cross-lists are outside-department numbers.',
+    planningNote: 'Not a breadth course. Register for it as CSCE 676, not ECEN 758 or STAT 639, if you want it to count toward the 18 graded CSCE credits.',
     deliveryChoices: ['in-person', 'web'],
     source: 'official',
   },
@@ -476,7 +475,7 @@ export const handKeptCourses: CourseTemplate[] = [
     kind: 'non-csce-grad',
     description: 'Fundamental concepts, modeling techniques, and computational algorithms in structural bioinformatics for algorithm development and application; focus on algorithm perspective involving optimization and machine learning; essential for those without prior domain knowledge.',
     prerequisiteText: 'Graduate classification; basic knowledge in algorithms and programming; no prior knowledge in biomolecules or biomolecular systems required.',
-    planningNote: 'Non-CSCE graduate elective. Counts toward the 6-hour outside cap with advisor approval. Not on the excluded list (ECEN 714 and 749 are). It does not count toward the 18 graded CSCE hours.',
+    planningNote: 'Uses 3 of the 6 credits you can take outside CSCE. Needs advisor approval.',
     deliveryChoices: ['in-person', 'web'],
     source: 'official',
   },

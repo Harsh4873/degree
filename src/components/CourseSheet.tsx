@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ExternalLink, FileText, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
-import type { Spring2027Check } from '../catalog';
+import { ArrowDown, ArrowUp, ExternalLink, FileText, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { breadthForCode } from '../catalogOverrides';
 import {
   anexUrl,
@@ -12,6 +11,7 @@ import {
   nextOffering,
   percentA,
   rmpSearchUrl,
+  sentenceTerm,
   type IntelState,
 } from '../courseIntel';
 import type { CourseKind, CourseTemplate, DeliveryMode, PlannedCourse, Term } from '../types';
@@ -30,7 +30,6 @@ type Props = {
   placed?: PlacedContext;
   terms: Term[];
   intel: IntelState;
-  note?: Spring2027Check;
   placedIn: string[];
   addTermId: string;
   onAddTermChange: (termId: string) => void;
@@ -55,7 +54,7 @@ function Ext({ href, children, className }: { href: string; children: React.Reac
 }
 
 export function CourseSheet(props: Props) {
-  const { template, placed, terms, intel, note, placedIn, onClose } = props;
+  const { template, placed, terms, intel, placedIn, onClose } = props;
   const course = placed?.course ?? template;
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -126,7 +125,6 @@ export function CourseSheet(props: Props) {
               {breadth && <span className={`tag tag--breadth tag--${breadth}`}>{breadth} breadth</span>}
               <span className="tag">{placed ? placed.course.credits : course.defaultCredits} cr</span>
               {grades && <GpaChip gpa={grades.gpa} students={grades.students} />}
-              {note && <span className="tag tag--pick"><Star size={12} aria-hidden="true" />Your pick notes</span>}
             </div>
           </div>
           <button ref={closeRef} className="icon-button sheet__close" type="button" aria-label="Close" onClick={onClose}>
@@ -159,7 +157,7 @@ export function CourseSheet(props: Props) {
                   />
                 </label>
               </div>
-              <div className="segmented" role="radiogroup" aria-label="Section type for the F-1 count">
+              <div className="segmented" role="radiogroup" aria-label="In person or distance">
                 {([
                   ['', 'Not set'],
                   ['in-person', 'In person'],
@@ -235,7 +233,7 @@ export function CourseSheet(props: Props) {
                       <li key={prof.name}>
                         <div className="prof-list__name">
                           <strong>{displayAnexName(prof.name)}</strong>
-                          <small>{prof.students} students · last {prof.last.toLowerCase()}</small>
+                          <small>{prof.students} students, last {sentenceTerm(prof.last)}</small>
                         </div>
                         <GradeBar split={prof} compact label={`${displayAnexName(prof.name)} grades`} />
                         <GpaChip gpa={prof.gpa} students={prof.students} />
@@ -246,7 +244,7 @@ export function CourseSheet(props: Props) {
               </>
             ) : (
               <p className="muted">
-                {intel.status === 'loading' ? 'Loading grades…' : 'No grade history for this course yet. The anex.us page may still have older sections.'}
+                {intel.status === 'loading' ? 'Loading grades…' : 'No grade history here for this course. Older sections may be on anex.us.'}
               </p>
             )}
           </section>
@@ -264,7 +262,7 @@ export function CourseSheet(props: Props) {
                     {offering.sections.map((section) => (
                       <li key={`${section.term}-${section.crn}`} className="section-row">
                         <div className="section-row__top">
-                          <span className="section-row__num">§{section.section}</span>
+                          <span className="section-row__num">Section {section.section}</span>
                           <span className={`mode-pill mode-pill--${section.mode}`}>
                             {section.mode === 'web' ? 'Distance' : section.mode === 'hybrid' ? 'Hybrid' : 'In person'}
                           </span>
@@ -276,8 +274,8 @@ export function CourseSheet(props: Props) {
                         {section.meetings.filter((meeting) => meeting.days || meeting.start).map((meeting, index) => (
                           <p key={index} className="section-row__time">
                             {meetingLabel(meeting)}
-                            {meeting.where ? ` · ${meeting.where}` : ''}
-                            {meeting.type && !/^lecture$/i.test(meeting.type) ? ` · ${meeting.type}` : ''}
+                            {meeting.where ? `, ${meeting.where}` : ''}
+                            {meeting.type && !/^lecture$/i.test(meeting.type) ? `, ${meeting.type}` : ''}
                           </p>
                         ))}
                         {!section.meetings.some((meeting) => meeting.days || meeting.start) && (
@@ -291,7 +289,7 @@ export function CourseSheet(props: Props) {
                               <span key={name} className="person">
                                 <span>{name}</span>
                                 {match && <GpaChip gpa={match.gpa} students={match.students} />}
-                                <Ext href={rmpSearchUrl(name)} className="ext-link ext-link--pill">RMP</Ext>
+                                <Ext href={rmpSearchUrl(name)} className="ext-link ext-link--pill">Reviews</Ext>
                               </span>
                             );
                           })}
@@ -315,8 +313,6 @@ export function CourseSheet(props: Props) {
             )}
           </section>
 
-          {note && <PickNotes note={note} />}
-
           {(course.description || course.prerequisiteText || course.planningNote) && (
             <section className="sheet-section" aria-labelledby="sheet-about">
               <h3 id="sheet-about">About</h3>
@@ -329,42 +325,11 @@ export function CourseSheet(props: Props) {
           <p className="sheet__source">
             Grades from anex.us and sections from TAMU class search
             {intel.data?.generatedAt ? `, checked ${new Date(intel.data.generatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}.
-            RMP opens a search on RateMyProfessors.
+            Reviews opens a search on Rate My Professors.
           </p>
         </div>
       </div>
     </div>
-  );
-}
-
-function PickNotes({ note }: { note: Spring2027Check }) {
-  const rows: [string, string][] = [
-    ['Degree plan', note.degreeRole],
-    ['Eligibility', note.eligibility],
-    ['Spring 2027 sections', note.sections],
-    ['Exams and work', note.assessments],
-    ['Grades', note.grades],
-    ['Rate My Professors', note.ratings],
-  ];
-  return (
-    <section className="sheet-section sheet-section--pick" aria-labelledby="sheet-pick">
-      <h3 id="sheet-pick"><Star size={15} aria-hidden="true" />Spring 2027 pick</h3>
-      <p className="callout callout--pick">{note.verdict}</p>
-      <details className="pick-details">
-        <summary>Full notes</summary>
-        <dl>
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <div className="link-row">
-        {note.links.map((link) => <Ext key={link.href} href={link.href}>{link.label}</Ext>)}
-      </div>
-    </section>
   );
 }
 

@@ -89,3 +89,15 @@ export function placedTermsByCode(planner: Planner): Map<string, string[]> {
   }
   return placed;
 }
+
+/** The plan as plain text, ready to paste into an email to an advisor. */
+export function planAsText(planner: Planner, countedCredits: number): string {
+  const lines = ['MS in Computer Science (thesis), Texas A&M', `${countedCredits} of 30 credits placed`];
+  planner.terms.forEach((term) => {
+    const credits = term.courses.reduce((total, course) => total + (Number.isFinite(course.credits) ? course.credits : 0), 0);
+    lines.push('', `${term.name || 'Untitled term'} (${credits} credits)`);
+    term.courses.forEach((course) => lines.push(`- ${course.code} ${course.title}, ${course.credits} credits`));
+    if (term.courses.length === 0) lines.push('- nothing yet');
+  });
+  return lines.join('\n');
+}

@@ -148,17 +148,17 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
   const requirements: RequirementCheck[] = [
     {
       id: 'total-hours',
-      label: 'Degree-plan credits',
-      value: `${countableCredits} / 30 minimum`,
+      label: 'Credits toward the degree',
+      value: `${countableCredits} of 30`,
       status: atLeastStatus(countableCredits, 30),
-      explanation: 'At least 30 credit hours must count toward the degree plan. Research, directed-study, non-CSCE, and 400-level hours count only up to their caps; extra enrollment stays on the board without counting.',
+      explanation: 'At least 30 credits have to count. Research, directed study, courses outside CSCE and 400-level courses only count up to a limit, so extra hours can sit on the plan without adding to this number.',
     },
     {
       id: 'graded-csce',
       label: 'Graded CSCE graduate credits',
-      value: `${gradedCsceCredits} / 18 minimum`,
+      value: `${gradedCsceCredits} of 18`,
       status: atLeastStatus(gradedCsceCredits, 18),
-      explanation: 'CSCE 681, 684, 685, and 691 do not count toward this 18-credit minimum.',
+      explanation: 'At least 18 credits of graded CSCE graduate courses. CSCE 681, 684, 685 and 691 don’t count here.',
     },
     ...(['theory', 'systems', 'software'] as BreadthArea[]).map((area): RequirementCheck => {
       const matching = eligibleCourses.filter(({ course }) => breadthForCode(course.code) === area).length;
@@ -167,69 +167,57 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
       return {
         id: `breadth-${area}`,
         label: breadthLabels[area],
-        value: planner.completedBreadth[area] ? 'Marked complete' : `${matching} selected`,
+        value: planner.completedBreadth[area] ? 'Marked as done' : matching > 0 ? 'On your plan' : 'No course yet',
         status: isComplete ? 'complete' : 'pending',
         explanation: planner.completedBreadth[area]
-          ? 'Marked complete from prior coursework. It adds no credits to this plan. Confirm a B or better with the graduate advisor.'
-          : matching > 0
-            ? 'One approved CSCE breadth course is required, passed with a B or better. The planner can see a matching course on the board, but it cannot see the grade.'
-            : 'One approved CSCE breadth course is required, passed with a B or better. The planner cannot see the grade.',
+          ? 'You marked this as already done. It adds no credits here. Check with the graduate advisor that the earlier course counts and that you earned a B or better.'
+          : 'You need one course from the department’s breadth list, passed with a B or better. This page cannot see the grade.',
       };
     }),
     {
       id: 'seminar',
       label: 'CSCE 681 seminar',
-      value: `${seminarCredits} / 1 required`,
+      value: `${seminarCredits} of 1`,
       status: exactStatus(seminarCredits, 1),
-      explanation: 'The degree plan includes one credit hour of CSCE 681.',
+      explanation: 'One credit of CSCE 681.',
     },
     {
       id: 'research',
       label: 'CSCE 691 research',
-      value: `${researchCredits} planned · ${researchCountable} count`,
+      value: `${researchCredits} planned, ${researchCountable} counted`,
       status: atLeastStatus(researchCredits, 3),
-      explanation: 'The degree plan counts 3–6 CSCE 691 credits toward the 30. Enrolling beyond the countable hours is allowed (advisor-confirmed reading of the published requirement).',
+      explanation: 'A thesis needs 3 to 6 credits of CSCE 691. You can enroll in more, but only 6 count toward the 30.',
     },
     {
       id: 'research-directed',
-      label: 'CSCE 685 + 691 counted',
-      value: `${directedCountable + researchCountable} / 7 maximum`,
+      label: 'CSCE 685 and 691 together',
+      value: `${directedCountable + researchCountable} of 7 allowed`,
       status: atMostStatus(directedCountable + researchCountable, 7),
-      explanation: 'At most 7 combined CSCE 685 + 691 credits count toward the degree plan (685 up to 3, 691 up to 6); the planner caps the counted hours automatically.',
+      explanation: 'Directed study (685, up to 3) and research (691, up to 6) can’t add up to more than 7 counted credits.',
     },
     {
       id: 'non-csce',
-      label: 'Non-CSCE graduate credits',
-      value: `${nonCsceCredits} planned · ${nonCsceCountable} count`,
+      label: 'Graduate credits outside CSCE',
+      value: `${nonCsceCredits} planned, ${nonCsceCountable} counted`,
       status: atMostStatus(nonCsceCredits, 6),
-      explanation: 'Up to 6 hours of graded graduate coursework from other departments (STAT, MATH, ECEN, and similar — see the course bank for verified options) count with advisor approval. Excluded courses such as STAT 624/654, MATH 679, and ECEN 714/749 cannot be used.',
+      explanation: 'Up to 6 credits from other departments such as STAT, MATH or ECEN, with advisor approval. STAT 624 and 654, MATH 679, and ECEN 714 and 749 can’t be used.',
     },
     {
       id: 'csce-400',
-      label: 'Approved CSCE 400-level course',
-      value: `${undergradCsce.length} course${undergradCsce.length === 1 ? '' : 's'} · ${undergradCsceCredits} credits`,
+      label: 'CSCE 400-level course',
+      value: `${undergradCsce.length === 1 ? '1 course' : `${undergradCsce.length} courses`}, ${undergradCsceCredits} credits`,
       status: conditionStatus(undergradCsce.length <= 1 && undergradCsceCredits <= 3),
-      explanation: 'At most one approved three-credit CSCE 400-level course may be used and it does not count toward the 18 graded-CSCE credits.',
+      explanation: 'One approved 3-credit CSCE 400-level course at most. It doesn’t count toward the 18 graded CSCE credits.',
     },
   ];
 
   const alerts: PlanAlert[] = [];
 
-  (['theory', 'systems', 'software'] as BreadthArea[]).forEach((area) => {
-    if (!planner.completedBreadth[area]) return;
-    alerts.push({
-      id: `${area}-assumption`,
-      title: `${breadthLabels[area]} is an editable planning assumption`,
-      detail: 'The box is checked, so this area is treated as already satisfied. It does not add a course or credits. Confirm the basis, including a B or better, with the graduate advisor.',
-      level: 'info',
-    });
-  });
-
   if (researchCredits > researchCountable) {
     alerts.push({
       id: 'research-countable',
-      title: `${researchCountable} of ${researchCredits} research credits count toward the 30`,
-      detail: 'The MSCS degree plan counts 3–6 CSCE 691 credits. Additional research enrollment is allowed and stays on the board; the extra hours simply do not count toward the degree-plan minimum (advisor-confirmed).',
+      title: `Only ${researchCountable} of your ${researchCredits} research credits count`,
+      detail: 'CSCE 691 counts for at most 6 of the 30 credits. Extra research hours are allowed.',
       level: 'info',
     });
   }
@@ -237,8 +225,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
   if (directedStudyCredits > directedCountable) {
     alerts.push({
       id: 'directed-countable',
-      title: `${directedCountable} of ${directedStudyCredits} directed-study credits count toward the 30`,
-      detail: 'The degree plan counts up to 3 CSCE 685 credits, and CSCE 685 + 691 count at most 7 combined; extra enrollment does not count toward the minimum.',
+      title: `Only ${directedCountable} of your ${directedStudyCredits} directed-study credits count`,
+      detail: 'CSCE 685 counts for at most 3 credits, and 685 plus 691 for at most 7.',
       level: 'info',
     });
   }
@@ -246,8 +234,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
   if (otherCredits > 0) {
     alerts.push({
       id: 'other-uncapped',
-      title: `${otherCredits} custom-item ${otherCredits === 1 ? 'credit counts' : 'credits count'} with no category cap`,
-      detail: 'Items left as Custom item are added in full toward the 30. Classify a non-CSCE graduate course as Non-CSCE grad so the 6-hour cap applies, or pick the matching CSCE classification.',
+      title: `${otherCredits} ${otherCredits === 1 ? 'credit has' : 'credits have'} no category`,
+      detail: 'Courses set to Custom item all count toward the 30, which may be too generous. Open the course and choose what it counts as.',
       level: 'warning',
     });
   }
@@ -265,8 +253,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
     if (count < 2) return;
     alerts.push({
       id: `duplicate-${code.replace(/\s+/g, '-')}`,
-      title: `${code} is on the board ${count} times`,
-      detail: 'Only one copy of a repeated graded or non-CSCE course counts toward the degree plan. A repeated 400-level course still fails the one-course rule. Custom items still count each copy. Remove the extra card. Research, seminar, directed study, and internship cards can repeat without this note.',
+      title: `${code} is on your plan ${count} times`,
+      detail: 'It only counts once. Remove the extra copy.',
       level: 'warning',
     });
   });
@@ -275,8 +263,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
     if (course.kind === 'internship' && course.delivery === 'web') {
       alerts.push({
         id: `cpt-distance-${course.instanceId}`,
-        title: `${course.code} is marked as a distance CPT course`,
-        detail: 'A CPT course cannot itself be distance. Choose a face-to-face section, or confirm an exception with ISSS at 979-845-1824.',
+        title: `${course.code} is set to distance`,
+        detail: 'A CPT course can’t be a distance course. Pick an in-person section or ask ISSS (979-845-1824).',
         level: 'warning',
       });
     }
@@ -284,8 +272,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
     if (excludedCodes.has(canonicalCode(course.code))) {
       alerts.push({
         id: `excluded-${course.instanceId}`,
-        title: `${course.code} cannot be used on this degree plan`,
-        detail: 'The MSCS department lists this course among those that cannot be used on any degree plan.',
+        title: `${course.code} can’t be used for this degree`,
+        detail: 'The department lists it as a course that can’t go on an MSCS degree plan.',
         level: 'warning',
       });
     }
@@ -307,8 +295,8 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
     if (!hasEarlierPlanEvidence) {
       alerts.push({
         id: `prerequisite-${course.instanceId}`,
-        title: `Preparation check for ${course.code} in ${term.name}`,
-        detail: `Catalog prerequisite: ${course.prerequisiteText} This board does not show an earlier matching course; prior coursework or instructor approval may satisfy it. TAMU notes graduate prerequisites do not block registration, but the student remains responsible for being prepared.`,
+        title: `Check the prerequisite for ${course.code} in ${term.name}`,
+        detail: `The catalog asks for: ${course.prerequisiteText} It isn’t earlier on your plan. An earlier degree or the instructor’s approval may cover it.`,
         level: 'warning',
       });
     }
@@ -332,30 +320,16 @@ export function evaluatePlan(planner: Planner): PlanEvaluation {
       return Math.max(best, Math.min(Math.max(0, credits), 3));
     }, 0);
     const counted = inPersonCredits + countedWeb;
-    const longSemester = isLongSemester(term);
+    if (!isLongSemester(term) || counted >= 9) return;
+
     const unmarkedNote = unmarkedCredits > 0
-      ? ` ${unmarkedCredits} credits on this term are not marked in person or distance, so they are left out of that count.`
+      ? ` Another ${unmarkedCredits} ${unmarkedCredits === 1 ? 'credit is' : 'credits are'} not set to in person or distance, so set those too.`
       : '';
-
-    if (longSemester && counted < 9) {
-      alerts.push({
-        id: `f1-distance-${term.id}`,
-        title: `${term.name} is short of the F-1 9-hour count`,
-        detail: `This term has ${webCredits} distance credits and ${inPersonCredits} credits marked in person. ISSS counts only one distance course, up to 3 credits, toward the fall and spring full-time minimum of 9 graduate credits. That makes ${counted} hours count for F-1 status.${unmarkedNote} WEB, VIDEO, and HYBRD sections count as distance. Registrar full-time is a separate rule. Confirm with ISSS at 979-845-1824.`,
-        level: 'warning',
-      });
-      return;
-    }
-
     alerts.push({
       id: `f1-distance-${term.id}`,
-      title: longSemester
-        ? `${term.name} still meets the F-1 9-hour count`
-        : `${term.name} has distance credits`,
-      detail: longSemester
-        ? `This term marks ${webCredits} distance credits. ISSS counts one distance course, up to 3 credits, so ${countedWeb} of those credits count, together with ${inPersonCredits} in-person credits (${counted} counted).${unmarkedNote} WEB, VIDEO, and HYBRD count as distance.`
-        : `This term marks ${webCredits} distance credits. ISSS still counts only one distance course, up to 3 credits, when a full-time minimum applies. Summer full-time is a separate rule.${unmarkedNote}`,
-      level: 'info',
+      title: `${term.name} may not be full time for an F-1 visa`,
+      detail: `F-1 and J-1 students need 9 credits in fall and spring, and only one distance course (up to 3 credits) counts. With ${inPersonCredits} in person and ${webCredits} distance, ${counted} hours count.${unmarkedNote} Check with ISSS (979-845-1824).`,
+      level: 'warning',
     });
   });
 

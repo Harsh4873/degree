@@ -110,16 +110,16 @@ function readClientId(): string {
 function friendlyError(error: unknown): string {
   const code = (error as { code?: string } | null)?.code ?? '';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-    return 'Sign-in was closed before it finished. Try again when you are ready.';
+    return 'Sign-in was closed before it finished.';
   }
   if (code === 'auth/popup-blocked') {
     return 'The browser blocked the sign-in popup. Allow popups for this site and try again.';
   }
   if (code === 'permission-denied') {
-    return 'The plan could not be saved to your account. Your edits are still safe on this device.';
+    return 'Your plan didn’t save to your account. It’s still saved in this browser.';
   }
   if (error instanceof Error && error.message) return error.message;
-  return 'Sync hit an unexpected problem. It will retry on the next change.';
+  return 'Sync didn’t work. It will try again after your next change.';
 }
 
 async function hasEligibleSyncSession(user: User): Promise<boolean> {
@@ -292,7 +292,7 @@ export function useDegreeSync(
       const eligible = await hasEligibleSyncSession(authUser);
       if (disposed || sequence !== authSequence) return;
       if (!eligible) {
-        const reason = 'Degree syncs only verified sessions signed in with Google. Sign in again with the Google button.';
+        const reason = 'Sign in with Google again to sync.';
         blockedAccountMessageRef.current = reason;
         setStatus('action-needed');
         setMessage(reason ?? undefined);
@@ -305,7 +305,7 @@ export function useDegreeSync(
         membership = await resolveOwnerVault(degreeFirestore, authUser);
       } catch (error) {
         if (disposed || sequence !== authSequence) return;
-        const reason = error instanceof Error ? error.message : 'This account cannot access the shared owner vault.';
+        const reason = error instanceof Error ? error.message : 'Sync is only set up for the site owner. Your plan stays in this browser.';
         blockedAccountMessageRef.current = reason;
         setSessionBlocked(true);
         setStatus('action-needed');
@@ -325,7 +325,7 @@ export function useDegreeSync(
       hydratingRef.current = true;
       setIsHydrating(true);
       setStatus(navigator.onLine ? 'syncing' : 'offline');
-      setMessage('Loading the existing shared-vault planner…');
+      setMessage('Loading your saved plan…');
 
       unsubscribeDoc = onSnapshot(
         doc(degreeFirestore, 'degree_users', uid),
@@ -337,7 +337,7 @@ export function useDegreeSync(
             : undefined;
           if (!remote) {
             setStatus('action-needed');
-            setMessage('The shared vault has no validated Degree recovery copy. Nothing was uploaded; restore the archived planner before continuing.');
+            setMessage('No saved plan was found in your account, so nothing was changed there.');
             return;
           }
 
@@ -516,7 +516,7 @@ export function useDegreeSync(
   const signIn = useCallback(async () => {
     if (!navigator.onLine) {
       setStatus('offline');
-      setMessage('Connect to the internet for the one-time Google sign-in.');
+      setMessage('Connect to the internet to sign in.');
       return;
     }
     setStatus('syncing');
@@ -530,7 +530,7 @@ export function useDegreeSync(
       }
       const result = await signInWithPopup(firebaseAuth, googleProvider);
       if (!await hasEligibleSyncSession(result.user)) {
-        const reason = 'Degree syncs only verified sessions signed in with Google. Sign in again with the Google button.';
+        const reason = 'Sign in with Google again to sync.';
         blockedAccountMessageRef.current = reason;
         await firebaseSignOut(firebaseAuth);
         throw new Error(reason);

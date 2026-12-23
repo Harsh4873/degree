@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
-  BookOpen,
   Check,
   CircleAlert,
+  CircleHelp,
   Cloud,
   CloudOff,
+  Copy,
+  Download,
   ExternalLink,
   GraduationCap,
   LayoutGrid,
@@ -17,15 +19,16 @@ import {
   RefreshCw,
   Sun,
   TriangleAlert,
+  Upload,
 } from 'lucide-react';
-import { catalogCourseById, cloneCourse, createSeedPlanner, f1DistanceRule, officialSources, spring2027Checks } from './catalog';
+import { catalogCourseById, cloneCourse, createSeedPlanner, officialSources } from './catalog';
 import { CourseSheet } from './components/CourseSheet';
 import { CoursesView } from './components/CoursesView';
 import { PlanView } from './components/PlanView';
 import { useCourseIntel } from './courseIntel';
 import { kindLabels } from './courseKinds';
 import { evaluatePlan } from './degreeRules';
-import { addToTerm, findPlaced, moveCourseTo, placedTermsByCode, removeCourse, reorderCourse, updateCourse } from './plannerOps';
+import { addToTerm, findPlaced, moveCourseTo, placedTermsByCode, planAsText, removeCourse, reorderCourse, updateCourse } from './plannerOps';
 import { useRoute, type View } from './route';
 import { useDegreeSync, type SyncStatus } from './useDegreeSync';
 import type { CourseTemplate, PlannedCourse, Planner, Term } from './types';
@@ -37,7 +40,7 @@ type Theme = 'light' | 'dark';
 type Toast = { id: number; text: string; undo?: () => void; showPlan?: boolean };
 
 const syncPresentation: Record<SyncStatus, { icon: typeof Cloud; label: string; hint: string }> = {
-  'signed-out': { icon: Cloud, label: 'On this device', hint: 'Sign in with Google to keep this plan on every device.' },
+  'signed-out': { icon: Cloud, label: 'Saved here', hint: 'Your plan is saved in this browser.' },
   syncing: { icon: LoaderCircle, label: 'Syncing', hint: 'Saving this plan to your account.' },
   synced: { icon: Check, label: 'Synced', hint: 'This plan matches the copy in your account.' },
   offline: { icon: CloudOff, label: 'Offline', hint: 'Edits stay on this device and sync when you reconnect.' },
@@ -163,7 +166,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    const color = theme === 'dark' ? '#171310' : '#f7f3eb';
+    const color = theme === 'dark' ? '#141416' : '#f5f5f6';
     document.querySelectorAll('meta[name="theme-color"]').forEach((node) => {
       node.setAttribute('content', color);
       node.removeAttribute('media');
@@ -220,6 +223,43 @@ export default function App() {
 
   const showToast = (next: Omit<Toast, 'id'>) => setToast({ ...next, id: Date.now() });
 
+  const copyPlan = async () => {
+    try {
+      await navigator.clipboard.writeText(planAsText(planner, evaluation.countableCredits));
+      showToast({ text: 'Plan copied' });
+    } catch {
+      showToast({ text: 'This browser blocked copying' });
+    }
+  };
+
+  const downloadPlan = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(planner, null, 2)], { type: 'application/json' }));
+    link.download = 'degree-plan.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  };
+
+  const openPlan = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    let next: Planner | undefined;
+    try {
+      next = sanitizePlanner(JSON.parse(await file.text()) as unknown);
+    } catch {
+      next = undefined;
+    }
+    if (!next) {
+      showToast({ text: 'That file isn’t a saved plan' });
+      return;
+    }
+    const before = planner;
+    setPlannerState(next);
+    go({ view: 'plan' });
+    showToast({ text: 'Opened your saved plan', undo: () => setPlannerState(before) });
+  };
+
   const switchView = (view: View) => {
     cameFromPlan.current = false;
     if (view === route.view && !route.course) {
@@ -272,7 +312,6 @@ export default function App() {
   }, [route.course, sheet, closeCourse]);
 
   const sheetCode = sheet ? (sheet.placed?.course.code ?? sheet.template.code) : '';
-  const note = spring2027Checks.find((check) => check.code === sheetCode.trim().toUpperCase());
   const SyncIcon = syncPresentation[sync.status].icon;
 
   return (
@@ -303,10 +342,12 @@ export default function App() {
           ))}
         </nav>
         <div className="topbar__actions">
-          <span className={`sync sync--${sync.status}`} title={sync.message ?? syncPresentation[sync.status].hint}>
-            <SyncIcon size={14} aria-hidden="true" className={sync.status === 'syncing' ? 'spin' : undefined} />
-            <span className="sync__label">{syncPresentation[sync.status].label}</span>
-          </span>
+          {sync.status !== 'signed-out' && (
+            <span className={`sync sync--${sync.status}`} title={sync.message ?? syncPresentation[sync.status].hint}>
+              <SyncIcon size={14} aria-hidden="true" className={sync.status === 'syncing' ? 'spin' : undefined} />
+              <span className="sync__label">{syncPresentation[sync.status].label}</span>
+            </span>
+          )}
           <button
             className="icon-button"
             type="button"
@@ -328,37 +369,26 @@ export default function App() {
           </button>
           {menuOpen && (
             <div ref={menuRef} className="menu" role="menu">
-              {sync.user ? (
-                <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signOut(); }}>
-                  <LogOut size={16} />Sign out
-                  {sync.user.email && <small>{sync.user.email}</small>}
-                </button>
-              ) : (
-                <>
-                  <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signIn(); }}>
-                    <LogIn size={16} />{sync.sessionBlocked ? 'Try signing in again' : 'Sign in to sync'}
-                  </button>
-                  {sync.sessionBlocked && (
-                    <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signOut(); }}>
-                      <LogOut size={16} />Sign out
-                    </button>
-                  )}
-                </>
-              )}
+              <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void copyPlan(); }}>
+                <Copy size={16} />Copy plan as text
+              </button>
+              <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); downloadPlan(); }}>
+                <Download size={16} />Download plan
+              </button>
+              <label className="menu__file" role="menuitem">
+                <Upload size={16} />Open a saved plan
+                <input type="file" accept="application/json,.json" onChange={(event) => { setMenuOpen(false); void openPlan(event); }} />
+              </label>
               <a role="menuitem" href={`${import.meta.env.BASE_URL}documentation/`} onClick={() => setMenuOpen(false)}>
-                <BookOpen size={16} />Docs
+                <CircleHelp size={16} />Help
               </a>
-              <div className="menu__group" role="group" aria-label="TAMU sources">
+              <div className="menu__group" role="group" aria-label="Texas A&M pages">
                 {officialSources.map((source) => (
                   <a key={source.href} role="menuitem" href={source.href} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
                     <ExternalLink size={15} />{source.label}
                   </a>
                 ))}
               </div>
-              <details className="menu__note">
-                <summary>F-1 distance rule</summary>
-                <p>{f1DistanceRule}</p>
-              </details>
               {confirmReset ? (
                 <div className="confirm confirm--menu">
                   <span>Clear every term?</span>
@@ -380,6 +410,26 @@ export default function App() {
                   <RefreshCw size={16} />Start over
                 </button>
               )}
+              <div className="menu__group">
+                {sync.user ? (
+                  <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signOut(); }}>
+                    <LogOut size={16} />Sign out
+                    {sync.user.email && <small>{sync.user.email}</small>}
+                  </button>
+                ) : (
+                  <>
+                    <p className="menu__note">Your plan is saved in this browser. Sync is only set up for the site owner.</p>
+                    <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signIn(); }}>
+                      <LogIn size={16} />{sync.sessionBlocked ? 'Try signing in again' : 'Owner sign-in'}
+                    </button>
+                    {sync.sessionBlocked && (
+                      <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); void sync.signOut(); }}>
+                        <LogOut size={16} />Sign out
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -449,7 +499,7 @@ export default function App() {
           {toast.undo && (
             <button type="button" onClick={() => { toast.undo?.(); setToast(null); }}>Undo</button>
           )}
-          {toast.showPlan && <button type="button" onClick={backToPlan}>See plan</button>}
+          {toast.showPlan && route.view !== 'plan' && <button type="button" onClick={backToPlan}>See plan</button>}
         </div>
       )}
 
@@ -459,7 +509,6 @@ export default function App() {
           placed={sheet.placed}
           terms={planner.terms}
           intel={intel}
-          note={note}
           placedIn={placed.get(sheetCode.trim().toUpperCase()) ?? []}
           addTermId={addTermId}
           onAddTermChange={setAddTermId}

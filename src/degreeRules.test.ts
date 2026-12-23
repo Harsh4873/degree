@@ -20,8 +20,8 @@ describe('evaluatePlan', () => {
     expect(evaluation.requirements.find((rule) => rule.id === 'breadth-software')?.status).toBe('complete');
     expect(evaluation.alerts.some((alert) => alert.id === 'research-countable')).toBe(true);
     expect(evaluation.alerts.filter((alert) => alert.level === 'warning').map((alert) => alert.title).sort()).toEqual([
-      'Preparation check for CSCE 606 in Spring 2028',
-      'Preparation check for CSCE 627 in Fall 2026',
+      'Check the prerequisite for CSCE 606 in Spring 2028',
+      'Check the prerequisite for CSCE 627 in Fall 2026',
     ]);
   });
 
@@ -43,7 +43,7 @@ describe('evaluatePlan', () => {
     const evaluation = evaluatePlan(planner);
 
     expect(evaluation.countableCredits).toBe(7);
-    expect(evaluation.requirements.find((rule) => rule.id === 'research-directed')?.value).toBe('7 / 7 maximum');
+    expect(evaluation.requirements.find((rule) => rule.id === 'research-directed')?.value).toBe('7 of 7 allowed');
     expect(evaluation.alerts.some((alert) => alert.level === 'warning')).toBe(false);
   });
 
@@ -94,7 +94,7 @@ describe('evaluatePlan', () => {
 
     const evaluation = evaluatePlan(planner);
     expect(evaluation.gradedCsceCredits).toBe(3);
-    expect(evaluation.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned · 3 count');
+    expect(evaluation.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned, 3 counted');
     expect(evaluation.alerts.some((alert) => alert.id.startsWith('f1-distance-'))).toBe(false);
   });
 
@@ -169,8 +169,7 @@ describe('evaluatePlan', () => {
     };
 
     const enoughAlert = evaluatePlan(enough).alerts.find((alert) => alert.id === 'f1-distance-spring-2027');
-    expect(enoughAlert?.level).toBe('info');
-    expect(enoughAlert?.title).toContain('still meets');
+    expect(enoughAlert).toBeUndefined();
   });
 
   it('recognizes degree-plan-excluded course codes even when entered as custom items', () => {
@@ -262,7 +261,7 @@ describe('evaluatePlan', () => {
 
     const evaluation = evaluatePlan(planner);
 
-    expect(evaluation.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned · 3 count');
+    expect(evaluation.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned, 3 counted');
     expect(evaluation.countableCredits).toBe(3);
   });
 
@@ -322,22 +321,22 @@ describe('evaluatePlan', () => {
   it('uses the prior-completion sentence for every breadth area that is checked', () => {
     const planner = createExamplePlanner();
     const systems = evaluatePlan(planner).requirements.find((rule) => rule.id === 'breadth-systems');
-    expect(systems?.explanation).toContain('Marked complete from prior coursework');
-    expect(evaluatePlan(planner).alerts.find((alert) => alert.id === 'systems-assumption')?.detail).toContain('The box is checked');
+    expect(systems?.explanation).toContain('You marked this as already done');
+    expect(systems?.explanation).toContain('B or better');
 
     planner.completedBreadth.systems = false;
     planner.completedBreadth.theory = true;
     const theory = evaluatePlan(planner).requirements.find((rule) => rule.id === 'breadth-theory');
-    expect(theory?.explanation).toContain('Marked complete from prior coursework');
+    expect(theory?.explanation).toContain('You marked this as already done');
     expect(theory?.status).toBe('complete');
   });
 
   it('does not claim a breadth course is on the board when none is placed', () => {
     const evaluation = evaluatePlan(createSeedPlanner());
     for (const area of ['theory', 'systems', 'software'] as const) {
-      const explanation = evaluation.requirements.find((rule) => rule.id === `breadth-${area}`)?.explanation ?? '';
-      expect(explanation).toContain('cannot see the grade');
-      expect(explanation).not.toContain('can see a matching course');
+      const rule = evaluation.requirements.find((item) => item.id === `breadth-${area}`);
+      expect(rule?.explanation).toContain('cannot see the grade');
+      expect(rule?.value).toBe('No course yet');
     }
 
     const theory = catalogCourseById('csce-627');
@@ -346,7 +345,7 @@ describe('evaluatePlan', () => {
       completedBreadth: { theory: false, systems: false, software: false },
       terms: [{ id: 'one', name: 'Fall 2026', courses: [cloneCourse(theory)] }],
     });
-    expect(placed.requirements.find((rule) => rule.id === 'breadth-theory')?.explanation).toContain('can see a matching course');
+    expect(placed.requirements.find((rule) => rule.id === 'breadth-theory')?.value).toBe('On your plan');
   });
 
   it('does not throw when a saved course is null or has a non-list prerequisite', () => {
@@ -412,7 +411,7 @@ describe('evaluatePlan', () => {
         card('b', 'STAT 630', 'non-csce-grad'),
       ] }],
     });
-    expect(outside.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned · 3 count');
+    expect(outside.requirements.find((rule) => rule.id === 'non-csce')?.value).toBe('3 planned, 3 counted');
     expect(outside.countableCredits).toBe(3);
 
     const larger = evaluatePlan({
@@ -494,9 +493,7 @@ describe('evaluatePlan', () => {
         courses: [course('web', 3, 'web')],
       }],
     });
-    const summerAlert = summer.alerts.find((alert) => alert.id === 'f1-distance-fall-2026');
-    expect(summerAlert?.level).toBe('info');
-    expect(summerAlert?.title).toContain('has distance credits');
+    expect(summer.alerts.find((alert) => alert.id === 'f1-distance-fall-2026')).toBeUndefined();
   });
 
   it('warns when a CPT course is marked distance', () => {

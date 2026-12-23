@@ -1,5 +1,4 @@
-import type { GradeSplit } from '../courseIntel';
-import { gpaTone } from '../courseIntel';
+import { gpaTone, sentenceTerm, type GradeSplit } from '../courseIntel';
 
 const GRADES = ['A', 'B', 'C', 'D', 'F'] as const;
 
@@ -77,7 +76,7 @@ export function Sparkline({ points }: { points: { term: string; gpa: number }[] 
   const last = points[points.length - 1];
   return (
     <figure className="sparkline">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`GPA by term, from ${first.gpa.toFixed(2)} in ${first.term} to ${last.gpa.toFixed(2)} in ${last.term}`}>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`GPA by term, from ${first.gpa.toFixed(2)} in ${sentenceTerm(first.term)} to ${last.gpa.toFixed(2)} in ${sentenceTerm(last.term)}`}>
         <line className="sparkline__base" x1={pad} x2={width - pad} y1={y(4)} y2={y(4)} />
         <path className="sparkline__line" d={path} />
         {points.map((point, index) => (
@@ -89,8 +88,8 @@ export function Sparkline({ points }: { points: { term: string; gpa: number }[] 
         ))}
       </svg>
       <figcaption>
-        <span>{first.term.toLowerCase()} · {first.gpa.toFixed(2)}</span>
-        <span>{last.term.toLowerCase()} · {last.gpa.toFixed(2)}</span>
+        <span>{sentenceTerm(first.term)}: {first.gpa.toFixed(2)}</span>
+        <span>{sentenceTerm(last.term)}: {last.gpa.toFixed(2)}</span>
       </figcaption>
     </figure>
   );

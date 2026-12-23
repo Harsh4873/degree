@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveCourseTo, placedTermsByCode, removeCourse, reorderCourse } from './plannerOps';
+import { moveCourseTo, placedTermsByCode, removeCourse, reorderCourse, planAsText } from './plannerOps';
 import type { PlannedCourse, Planner } from './types';
 
 const card = (instanceId: string, code = 'CSCE 600'): PlannedCourse => ({
@@ -60,5 +60,20 @@ describe('moving cards', () => {
     const next = removeCourse(board(), 'd');
     expect(ids(next, 'spring')).toEqual([]);
     expect(placedTermsByCode(board()).get('CSCE 629')).toEqual(['Spring']);
+  });
+});
+
+describe('planAsText', () => {
+  it('lists every term with its credits so it can be pasted into an email', () => {
+    const text = planAsText({
+      completedBreadth: { theory: false, systems: false, software: false },
+      terms: [
+        { id: 'a', name: 'Spring 2027', courses: [{ instanceId: 'x', id: 'csce-629', code: 'CSCE 629', title: 'Analysis of Algorithms', defaultCredits: 3, credits: 3, kind: 'csce-graded', source: 'official' }] },
+        { id: 'b', name: 'Fall 2027', courses: [] },
+      ],
+    }, 3);
+    expect(text).toContain('3 of 30 credits placed');
+    expect(text).toContain('Spring 2027 (3 credits)\n- CSCE 629 Analysis of Algorithms, 3 credits');
+    expect(text).toContain('Fall 2027 (0 credits)\n- nothing yet');
   });
 });

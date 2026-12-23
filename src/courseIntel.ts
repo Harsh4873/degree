@@ -144,3 +144,9 @@ export function nextOffering(intel: CourseIntel | undefined, code: string) {
     sections: sections.filter((section) => section.term === term),
   }));
 }
+
+/** anex.us writes "2026 SPRING"; people write "Spring 2026". */
+export function sentenceTerm(term: string): string {
+  const [year, season = ''] = term.split(' ');
+  return `${season.charAt(0)}${season.slice(1).toLowerCase()} ${year}`.trim();
+}

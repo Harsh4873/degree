@@ -36,14 +36,16 @@ function breadthFromRequirementId(id: string): BreadthArea | undefined {
   return area === 'theory' || area === 'systems' || area === 'software' ? area : undefined;
 }
 
+const LIMITS = new Set(['research-directed', 'non-csce', 'csce-400']);
+
 const SHORT_LABELS: Record<string, string> = {
   'total-hours': '30 hours',
   'graded-csce': 'Graded CSCE',
   seminar: 'Seminar',
   research: 'Research',
-  'research-directed': 'Research cap',
-  'non-csce': 'Outside dept',
-  'csce-400': '400-level',
+  'research-directed': 'Too much research',
+  'non-csce': 'Too many outside CSCE',
+  'csce-400': 'Too many 400-level',
   'breadth-theory': 'Theory',
   'breadth-systems': 'Systems',
   'breadth-software': 'Software',
@@ -138,30 +140,34 @@ export function PlanView({ planner, evaluation, intel, setPlanner, onOpenCourse,
     setPlanner((plan) => moveCourseTo(plan, current.instanceId, current.overTerm!, current.overIndex));
   };
 
-  const completed = evaluation.requirements.filter((requirement) => requirement.status === 'complete').length;
+  // Limits only matter once a plan goes over them, so they stay out of the way until then.
+  const goals = evaluation.requirements.filter((requirement) => !LIMITS.has(requirement.id));
+  const overLimit = evaluation.requirements.filter((requirement) => LIMITS.has(requirement.id) && requirement.status !== 'complete');
+  const completed = goals.filter((requirement) => requirement.status === 'complete').length;
+  const empty = planner.terms.every((term) => term.courses.length === 0);
   const open = evaluation.requirements.find((requirement) => requirement.id === openRequirement);
   const openArea = open ? breadthFromRequirementId(open.id) : undefined;
 
   return (
     <div className={`plan-view ${drag ? 'is-dragging' : ''}`}>
+      {empty && (
+        <p className="intro">
+          Plan a Texas A&amp;M master’s in computer science, thesis option. Add courses to each term and see which degree requirements are left.
+        </p>
+      )}
       <section className="summary" aria-label="Progress">
         <ProgressRing value={evaluation.countableCredits} max={30} label="Credits counted toward the 30-hour minimum" />
         <div className="summary__stats">
           <p className="summary__headline">
-            {evaluation.countableCredits >= 30 ? 'All 30 hours placed' : `${30 - evaluation.countableCredits} hours to go`}
-            <span>{completed}/{evaluation.requirements.length} rules met</span>
+            {evaluation.countableCredits >= 30 ? 'All 30 credits placed' : `${30 - evaluation.countableCredits} credits to go`}
+            <span>{completed} of {goals.length} requirements met</span>
           </p>
-          <div className="stat-row">
-            <span className="stat"><b>{evaluation.gradedCsceCredits}</b>/18 graded CSCE</span>
-            <span className={`stat ${evaluation.researchCredits < 3 ? 'stat--warn' : ''}`}><b>{evaluation.researchCredits}</b> research</span>
-            <span className="stat"><b>{evaluation.totalCredits}</b> planned</span>
-          </div>
         </div>
       </section>
 
-      <section className="rules" aria-label="Degree rules">
+      <section className="rules" aria-label="Degree requirements">
         <div className="rule-chips">
-          {evaluation.requirements.map((requirement) => (
+          {[...goals, ...overLimit].map((requirement) => (
             <button
               key={requirement.id}
               type="button"
@@ -190,7 +196,7 @@ export function PlanView({ planner, evaluation, intel, setPlanner, onOpenCourse,
                     setPlanner((current) => ({ ...current, completedBreadth: { ...current.completedBreadth, [openArea]: done } }));
                   }}
                 />
-                <span>Already done before this plan</span>
+                <span>I’ve already taken one</span>
               </label>
             )}
           </div>
@@ -199,7 +205,7 @@ export function PlanView({ planner, evaluation, intel, setPlanner, onOpenCourse,
           <details className="alerts">
             <summary>
               <Info size={15} aria-hidden="true" />
-              {evaluation.alerts.length} heads-up{evaluation.alerts.length === 1 ? '' : 's'}
+              {evaluation.alerts.length === 1 ? '1 thing to check' : `${evaluation.alerts.length} things to check`}
             </summary>
             <ul>
               {evaluation.alerts.map((alert) => (
@@ -253,6 +259,8 @@ export function PlanView({ planner, evaluation, intel, setPlanner, onOpenCourse,
           <Plus size={18} />Add term
         </button>
       </div>
+
+      <p className="plan-foot">This is a planning aid. Your department approves the official degree plan.</p>
 
       {drag && (
         <div
@@ -363,7 +371,6 @@ function TermColumn(props: TermProps) {
         })}
         {isTarget && drag && drag.overIndex === courses.length && <li className="drop-line" aria-hidden="true" />}
       </ol>
-      {courses.length === 0 && !isTarget && <p className="term__empty">Nothing here yet</p>}
       <button className="term__add" type="button" onClick={props.onAddCourse}>
         <Plus size={15} />Add course
       </button>

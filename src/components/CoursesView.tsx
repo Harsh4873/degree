@@ -1,13 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Check, Plus, Search, Star, X } from 'lucide-react';
-import { catalogCourses, spring2027Checks } from '../catalog';
+import { Check, Plus, Search, X } from 'lucide-react';
+import { catalogCourses } from '../catalog';
 import { breadthForCode } from '../catalogOverrides';
 import { intelFor, nextOffering, type IntelState } from '../courseIntel';
 import { clampToLimits, customCreditLimits, kindLabels } from '../courseKinds';
 import type { CourseKind, CourseTemplate, Term } from '../types';
 import { GpaChip, GradeBar } from './viz';
 
-type Filter = 'all' | 'offered' | 'breadth' | 'easy' | 'outside' | 'picks';
+type Filter = 'all' | 'offered' | 'breadth' | 'easy' | 'outside';
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -15,10 +15,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'breadth', label: 'Breadth' },
   { id: 'easy', label: 'GPA 3.7+' },
   { id: 'outside', label: 'Outside CSCE' },
-  { id: 'picks', label: 'Picks' },
 ];
-
-const pickCodes = new Set(spring2027Checks.map((check) => check.code));
 
 type Props = {
   terms: Term[];
@@ -48,7 +45,6 @@ export function CoursesView(props: Props) {
       if (filter === 'breadth' && !breadthForCode(course.code)) return false;
       if (filter === 'easy' && !((entry?.grades?.gpa ?? 0) >= 3.7)) return false;
       if (filter === 'outside' && course.code.startsWith('CSCE')) return false;
-      if (filter === 'picks' && !pickCodes.has(course.code)) return false;
       if (!needle) return true;
       const profNames = entry?.sections?.flatMap((section) => section.profs).join(' ') ?? '';
       return [course.code, course.title, course.description, course.breadth, kindLabels[course.kind], profNames]
@@ -81,7 +77,7 @@ export function CoursesView(props: Props) {
           )}
         </label>
         <label className="target">
-          <span>Add to</span>
+          <span>Add courses to</span>
           <select value={props.addTermId} onChange={(event) => props.onAddTermChange(event.currentTarget.value)}>
             {terms.map((term) => <option key={term.id} value={term.id}>{term.name || 'Untitled term'}</option>)}
           </select>
@@ -103,7 +99,7 @@ export function CoursesView(props: Props) {
 
       <p className="result-count" aria-live="polite">
         {visible.length} course{visible.length === 1 ? '' : 's'}
-        {filter === 'offered' && intel.status === 'missing' ? ' · section data is not loaded' : ''}
+        {filter === 'offered' && intel.status === 'missing' ? '. Section times aren’t available right now.' : ''}
       </p>
 
       <div className="tile-grid">
@@ -118,7 +114,6 @@ export function CoursesView(props: Props) {
               <button className="tile__main" type="button" onClick={() => props.onOpen(course)}>
                 <span className="tile__top">
                   <span className="block__code">{course.code}</span>
-                  {pickCodes.has(course.code) && <Star className="tile__star" size={14} aria-label="Spring 2027 pick" />}
                   {grades && <GpaChip gpa={grades.gpa} students={grades.students} />}
                 </span>
                 <span className="tile__title">{course.title}</span>
@@ -204,7 +199,7 @@ function CustomForm({ targetName, onAdd }: { targetName: string; onAdd: (course:
   return (
     <form className="custom-form" onSubmit={submit}>
       <label className="field"><span>Code</span><input value={code} onChange={(event) => setCode(event.currentTarget.value)} placeholder="MATH 609" /></label>
-      <label className="field"><span>Title</span><input required value={title} onChange={(event) => setTitle(event.currentTarget.value)} placeholder="Advisor-approved elective" /></label>
+      <label className="field"><span>Title</span><input required value={title} onChange={(event) => setTitle(event.currentTarget.value)} placeholder="Numerical Analysis" /></label>
       <label className="field field--narrow"><span>Credits</span><input type="number" min={limits.minCredits} max={limits.maxCredits} value={credits} onChange={(event) => setCredits(Number(event.currentTarget.value))} /></label>
       <label className="field">
         <span>Counts as</span>

@@ -81,7 +81,7 @@ describe('course bank', () => {
   });
 
   it('flags excluded courses and leaves internship hours out of the 30', () => {
-    expect(catalogCourseById('csce-706')?.planningNote).toMatch(/cannot be used/);
+    expect(catalogCourseById('csce-706')?.planningNote).toMatch(/can’t go on/);
     const internship = catalogCourseById('csce-684');
     if (!internship) throw new Error('missing CSCE 684');
     const evaluation = evaluatePlan({

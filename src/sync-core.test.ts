@@ -251,10 +251,11 @@ describe('upcomingTermNames', () => {
       .toEqual(['Spring 2026', 'Summer 2026', 'Fall 2026', 'Spring 2027']);
   });
 
-  it('treats June and July as Summer and August onward as Fall', () => {
+  it('starts with the term worth planning now', () => {
     expect(upcomingTermNames(new Date('2026-06-15T12:00:00Z'), 1)).toEqual(['Summer 2026']);
     expect(upcomingTermNames(new Date('2026-08-01T12:00:00Z'), 1)).toEqual(['Fall 2026']);
-    expect(upcomingTermNames(new Date('2026-12-31T12:00:00Z'), 1)).toEqual(['Fall 2026']);
+    // Fall is over by December, so a new plan starts with spring.
+    expect(upcomingTermNames(new Date('2026-12-23T12:00:00Z'), 2)).toEqual(['Spring 2027', 'Summer 2027']);
   });
 });
 
