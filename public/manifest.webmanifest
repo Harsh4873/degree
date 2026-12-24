@@ -1,0 +1,31 @@
+{
+  "name": "Degree",
+  "short_name": "Degree",
+  "description": "Plan a Texas A&M master’s in computer science: add courses to each term, see past grades and open sections, and check what’s left.",
+  "id": "/degree/",
+  "start_url": "/degree/",
+  "scope": "/degree/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/degree/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/degree/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/degree/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

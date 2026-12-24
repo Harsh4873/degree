@@ -8,7 +8,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  GraduationCap,
   LayoutGrid,
   Library,
   LoaderCircle,
@@ -325,8 +324,8 @@ export default function App() {
             switchView('plan');
           }}
         >
-          <span className="brand__mark"><GraduationCap size={20} strokeWidth={2.25} /></span>
-          <strong>Degree Canvas</strong>
+          <img className="brand__mark" src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width="34" height="34" />
+          <strong>Degree</strong>
         </a>
         <nav className="tabs tabs--top" aria-label="Sections">
           {TABS.map((tab) => (

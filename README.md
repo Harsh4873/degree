@@ -1,4 +1,4 @@
-# Degree Canvas
+# Degree
 
 Plan a Texas A&M MS in Computer Science, thesis option: [harsh.bet/degree](https://harsh.bet/degree/).
 

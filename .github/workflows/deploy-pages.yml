@@ -1,4 +1,4 @@
-name: Deploy Degree Canvas to GitHub Pages
+name: Deploy Degree to GitHub Pages
 
 on:
   push:
@@ -80,13 +80,13 @@ jobs:
         run: |
           set -euo pipefail
           test -f dist/index.html
-          test -f dist/favicon.svg
+          test -f dist/favicon.png
           test -d dist/assets
           find dist/assets -type f -name '*.js' -print -quit | grep -q .
           find dist/assets -type f -name '*.css' -print -quit | grep -q .
           grep -Fq 'src="/degree/assets/' dist/index.html
           grep -Fq 'href="/degree/assets/' dist/index.html
-          grep -Fq 'href="/degree/favicon.svg"' dist/index.html
+          grep -Fq 'href="/degree/favicon.png"' dist/index.html
           grep -Fq 'href="https://harsh.bet/degree/"' dist/index.html
           test -f dist/data/course-intel.json
           test ! -e CNAME
